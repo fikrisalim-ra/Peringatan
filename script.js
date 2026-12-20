@@ -1,38 +1,12 @@
-/* ==========================================================================
-   RICKROLL TROLL WEB — SCRIPT.JS
-   Pure Vanilla JS — Brutal tapi tetap 100% aman!
-   ========================================================================== */
-
-/**
- * KONFIGURASI — Bebas kamu ubah-ubah di sini ya, Fikri!
- */
 const CONFIG = {
-  // Lokasi file video MP4 lokal
   videoSrc: 'assets/rickroll.mp4',
-
-  // Mode lirik:
-  // 'auto'   = kalau durasi video >= 120 detik pakai timeline lagu full,
-  //            kalau klip pendek pakai lirik reff berulang
-  // 'full'   = paksa timeline lagu full (3:32)
-  // 'chorus' = paksa lirik reff terus-terusan
-  lyricMode: 'auto',
-
-  // Auto-fullscreen begitu target pertama kali klik/tap di halaman
+  lyricMode: 'auto', // 'auto' | 'full' | 'chorus'
   autoFullscreen: true,
-
-  // Kalau target tekan ESC keluar fullscreen, lalu klik tombol jahil -> masuk fullscreen lagi
   reenterFullscreenOnTrollClick: true,
-
-  // Munculkan konfirmasi bawaan browser kalau target coba tutup tab (100% aman, 1 klik tetap bisa keluar)
   confirmBeforeLeave: true,
-
-  // Ejek kalau target klik kanan (Inspect Element / Save Video)
   trollRightClick: true,
-
-  // Jeda sebelum tombol kabur mulai aktif menghindar pakai proximity mouse (ms)
   dodgeGraceMs: 450,
 
-  // Teks tombol "Tutup" yang gonta-ganti tiap kali gagal diklik
   runawayTexts: [
     '❌ Tutup Halaman',
     'Eits, gak kena 😜',
@@ -48,7 +22,6 @@ const CONFIG = {
     'Never gonna let you close 🎵',
   ],
 
-  // Rank korban yang naik otomatis makin lama dia bertahan
   ranks: [
     { seconds: 0, badge: '🎯 Korban Baru', toast: null },
     { seconds: 5, badge: '💀 Kena Mental', toast: '5 detik berlalu... udah sadar kena Rickroll belum? 💀' },
@@ -59,7 +32,6 @@ const CONFIG = {
     { seconds: 210, badge: '🏆 Tamat Satu Lagu', toast: 'GOKIL! Nonton sampai satu lagu kelar, respect abis 🏆' },
   ],
 
-  // Judul tab browser yang ganti-ganti otomatis
   tabTitles: [
     '🎵 Never Gonna Give You Up',
     '🕺 Kena Rickroll Wkwk!',
@@ -68,7 +40,6 @@ const CONFIG = {
   ],
 };
 
-// Timeline lirik full MV "Never Gonna Give You Up" (durasi ~3:32 / 212 detik)
 const FULL_LYRICS = [
   { t: 0, text: '🎵 [Intro gendang legendaris dimulai...]' },
   { t: 8, text: '🕺 Udah telat buat nutup tab, nikmatin aja!' },
@@ -132,7 +103,6 @@ const FULL_LYRICS = [
   { t: 208.0, text: 'Never gonna tell a lie and hurt you' },
 ];
 
-// Lirik fallback otomatis kalau video MP4 yang dipakai adalah klip pendek (< 2 menit)
 const CHORUS_LYRICS = [
   'Never gonna give you up 🔥',
   'Never gonna let you down 🕺',
@@ -144,10 +114,6 @@ const CHORUS_LYRICS = [
   'You know the rules and so do I 😎',
 ];
 
-/* ==========================================================================
-   DOM REFERENCES & STATE
-   ========================================================================== */
-
 const video = document.getElementById('rick-video');
 const confettiCanvas = document.getElementById('confetti-canvas');
 const ctx = confettiCanvas.getContext('2d');
@@ -158,8 +124,6 @@ const dodgeCounterEl = document.getElementById('dodge-counter');
 const toastStackEl = document.getElementById('toast-stack');
 
 const unmuteOverlayEl = document.getElementById('unmute-overlay');
-const missingOverlayEl = document.getElementById('missing-overlay');
-const localVideoInput = document.getElementById('local-video-input');
 
 const fakeMuteBtn = document.getElementById('fake-mute-btn');
 const muteIconEl = document.getElementById('mute-icon');
@@ -180,7 +144,6 @@ const state = {
   hasInteracted: false,
   fullscreenEnteredOnce: false,
   wasFullscreen: false,
-  videoMissing: false,
   dodgeCount: 0,
   lastDodgeAt: 0,
   muteAttempts: 0,
@@ -189,115 +152,52 @@ const state = {
   tabTitleIndex: 0,
 };
 
-/* ==========================================================================
-   1. AUTOPLAY ENGINE (Langsung Rickroll + Smart Fallback Browser Policy)
-   ========================================================================== */
-
+// Autoplay engine
 async function attemptInitialAutoplay() {
-  if (state.videoMissing || video.error) {
-    handleVideoMissing();
-    return;
-  }
-
   video.volume = 1;
   video.muted = false;
 
   try {
     await video.play();
-    // Browser mengizinkan autoplay langsung bersuara!
     state.audioUnlocked = true;
-    hideUnmuteOverlay();
+    unmuteOverlayEl.classList.add('hidden');
     if (!state.welcomeShown) {
       state.welcomeShown = true;
       burstConfetti(window.innerWidth / 2, window.innerHeight * 0.45, 75);
       showToast('Selamat! Kamu resmi kena Rickroll 🕺🔥');
     }
-  } catch (err) {
-    if (state.videoMissing || video.error || (err && err.name === 'NotSupportedError')) {
-      handleVideoMissing();
-      return;
-    }
-
-    // Browser memblokir autoplay bersuara -> putar MUTE dulu biar Rick langsung joget!
+  } catch (_) {
     video.muted = true;
     try {
       await video.play();
-    } catch (mutedErr) {
-      if (state.videoMissing || video.error || (mutedErr && mutedErr.name === 'NotSupportedError')) {
-        handleVideoMissing();
-        return;
-      }
-      // Tetap tampilkan overlay klik jika mode hemat daya juga blokir muted autoplay
-    }
-    showUnmuteOverlay();
+    } catch (_) {}
+    unmuteOverlayEl.classList.remove('hidden');
   }
 }
 
 async function unlockAudioAndPlay() {
-  if (state.videoMissing || video.error) return;
-
   video.muted = false;
   video.volume = 1;
 
   try {
     await video.play();
     state.audioUnlocked = true;
-    hideUnmuteOverlay();
+    unmuteOverlayEl.classList.add('hidden');
     if (!state.welcomeShown) {
       state.welcomeShown = true;
       burstConfetti(window.innerWidth / 2, window.innerHeight * 0.45, 90);
       showToast('SURPRISE! Selamat menikmati Rickroll 🔊🕺');
     }
-  } catch (_) {
-    // Akan dicoba lagi pada interaksi klik berikutnya
-  }
+  } catch (_) {}
 }
 
-function showUnmuteOverlay() {
-  if (!state.videoMissing) {
-    unmuteOverlayEl.classList.remove('hidden');
-  }
-}
-
-function hideUnmuteOverlay() {
-  unmuteOverlayEl.classList.add('hidden');
-}
-
-function handleVideoMissing() {
-  state.videoMissing = true;
-  hideUnmuteOverlay();
-  missingOverlayEl.classList.remove('hidden');
-  runawayBtn.classList.add('hidden');
-}
-
-video.addEventListener('error', handleVideoMissing);
-
-// Fitur tes cepat: pilih file MP4 lokal langsung dari PC kalau assets/rickroll.mp4 belum ada
-localVideoInput.addEventListener('change', (e) => {
-  const file = e.target.files && e.target.files[0];
-  if (!file) return;
-
-  const objectUrl = URL.createObjectURL(file);
-  state.videoMissing = false;
-  missingOverlayEl.classList.add('hidden');
-  runawayBtn.classList.remove('hidden');
-  video.src = objectUrl;
-  video.load();
-  unlockAudioAndPlay();
-  requestAppFullscreen();
-});
-
-// Pastikan kalau video sempat ke-pause (misal lewat tombol media keyboard), langsung jalan lagi!
 video.addEventListener('pause', () => {
-  if (!state.videoMissing && state.hasInteracted && !document.hidden) {
+  if (state.hasInteracted && !document.hidden) {
     video.play().catch(() => {});
   }
 });
 
-/* ==========================================================================
-   2. AUTO-FULLSCREEN HELPER (Aman — ESC tetap bekerja normal)
-   ========================================================================== */
-
+// Fullscreen
 function isFullscreen() {
   return Boolean(
     document.fullscreenElement ||
@@ -319,9 +219,7 @@ function requestAppFullscreen() {
       if (result && typeof result.catch === 'function') {
         result.catch(() => {});
       }
-    } catch (_) {
-      // Beberapa browser mobile (iOS Safari) tidak mendukung Fullscreen API pada document
-    }
+    } catch (_) {}
   }
 }
 
@@ -334,13 +232,8 @@ document.addEventListener('fullscreenchange', () => {
   }
 });
 
-// Interaksi pertama di mana aja (klik / tap / pencet keyboard) -> langsung unmute + auto fullscreen!
 function handleGlobalInteraction(e) {
-  if (state.videoMissing) return;
-
-  // Jangan ganggu tombol Copy Link saat mau copy clipboard
   const isCopyBtn = e.target && e.target.closest && e.target.closest('#copy-link-btn');
-
   state.hasInteracted = true;
 
   if (!state.audioUnlocked) {
@@ -355,7 +248,7 @@ function handleGlobalInteraction(e) {
 document.addEventListener('pointerdown', handleGlobalInteraction);
 document.addEventListener('click', handleGlobalInteraction);
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') return; // Jangan paksa fullscreen ulang tepat saat user pencet ESC
+  if (e.key === 'Escape') return;
   handleGlobalInteraction(e);
 });
 
@@ -368,19 +261,14 @@ unmuteOverlayEl.addEventListener('click', (e) => {
   }
 });
 
-// Klik langsung di video -> ledakan confetti kecil + fullscreen kalau belum
 video.addEventListener('click', (e) => {
-  if (state.videoMissing) return;
   burstConfetti(e.clientX, e.clientY, 28);
   if (CONFIG.reenterFullscreenOnTrollClick && !isFullscreen()) {
     requestAppFullscreen();
   }
 });
 
-/* ==========================================================================
-   3. TOMBOL KABUR / TUTUP (RUNAWAY BUTTON)
-   ========================================================================== */
-
+// Runaway button
 function getSafeButtonBounds() {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
@@ -405,12 +293,10 @@ function dodgeRunawayButton(pointerX, pointerY, force = false) {
   if (!force && now - state.lastDodgeAt < 170) return;
   state.lastDodgeAt = now;
 
-  // Catat posisi lama untuk efek ledakan confetti kecil
   const oldRect = runawayBtn.getBoundingClientRect();
   const oldX = oldRect.left + oldRect.width / 2;
   const oldY = oldRect.top + oldRect.height / 2;
 
-  // Ganti teks ejekan dulu sebelum hitung batas baru (karena lebar tombol berubah)
   state.dodgeCount += 1;
   const textIdx = state.dodgeCount % CONFIG.runawayTexts.length;
   runawayBtn.textContent = CONFIG.runawayTexts[textIdx === 0 ? 1 : textIdx];
@@ -451,7 +337,6 @@ function dodgeRunawayButton(pointerX, pointerY, force = false) {
 
   burstConfetti(oldX, oldY, 16);
 
-  // Toast milestone usaha kabur
   if (state.dodgeCount === 3) {
     showToast('Udah 3x gagal klik Tutup, capek nggak? 🤣');
   } else if (state.dodgeCount === 7) {
@@ -461,7 +346,6 @@ function dodgeRunawayButton(pointerX, pointerY, force = false) {
   }
 }
 
-// Desktop: kabur saat mouse masuk atau terlalu dekat
 runawayBtn.addEventListener('pointerenter', (e) => {
   if (e.pointerType === 'mouse') {
     dodgeRunawayButton(e.clientX, e.clientY);
@@ -469,7 +353,6 @@ runawayBtn.addEventListener('pointerenter', (e) => {
 });
 
 document.addEventListener('pointermove', (e) => {
-  if (state.videoMissing) return;
   if (e.pointerType !== 'mouse') return;
   if (performance.now() - state.startedAt < CONFIG.dodgeGraceMs) return;
 
@@ -484,7 +367,6 @@ document.addEventListener('pointermove', (e) => {
   }
 });
 
-// Mobile / kalau berhasil kepencet pakai keyboard atau refleks dewa!
 runawayBtn.addEventListener('click', (e) => {
   e.preventDefault();
   e.stopPropagation();
@@ -502,7 +384,6 @@ runawayBtn.addEventListener('click', (e) => {
   showToast('Wih kepencet! Tapi tetep gak bisa tutup wkwk 🎉😈');
 });
 
-// Pastikan tombol tetap aman di dalam layar saat window di-resize
 window.addEventListener('resize', () => {
   resizeCanvas();
   const rect = runawayBtn.getBoundingClientRect();
@@ -513,10 +394,7 @@ window.addEventListener('resize', () => {
   runawayBtn.style.top = `${Math.round(cy)}px`;
 });
 
-/* ==========================================================================
-   4. TOMBOL HUD JAHIL (MUTE PALSU, FULLSCREEN, COPY LINK)
-   ========================================================================== */
-
+// HUD controls
 const MUTE_TAUNTS = [
   'Gabisa di-mute bre, tombolnya lagi rusak 🔊😜',
   'Malah makin kenceng nih suaranya! 🔥',
@@ -542,7 +420,7 @@ fakeMuteBtn.addEventListener('click', (e) => {
   muteLabelEl.textContent = state.muteAttempts >= 2 ? 'MAX!!' : '100%';
 
   fakeMuteBtn.classList.remove('shake');
-  void fakeMuteBtn.offsetWidth; // restart animasi CSS
+  void fakeMuteBtn.offsetWidth;
   fakeMuteBtn.classList.add('shake');
 
   burstConfetti(e.clientX, e.clientY, 25);
@@ -573,7 +451,6 @@ copyLinkBtn.addEventListener('click', async (e) => {
   }
 });
 
-// Troll klik kanan (tetap aman, F12/DevTools nggak diblokir)
 if (CONFIG.trollRightClick) {
   document.addEventListener('contextmenu', (e) => {
     e.preventDefault();
@@ -582,20 +459,16 @@ if (CONFIG.trollRightClick) {
   });
 }
 
-// Konfirmasi standar browser saat mau tutup tab (hanya aktif setelah user sempat klik)
 if (CONFIG.confirmBeforeLeave) {
   window.addEventListener('beforeunload', (e) => {
-    if (state.hasInteracted && !state.videoMissing) {
+    if (state.hasInteracted) {
       e.preventDefault();
       e.returnValue = '';
     }
   });
 }
 
-/* ==========================================================================
-   5. TIMER, RANK SYSTEM, LIRIK JALAN & TAB TITLE
-   ========================================================================== */
-
+// Timer, rank, lyrics & tab title
 function formatTimer(ms) {
   const totalTenths = Math.floor(ms / 100);
   const tenths = totalTenths % 10;
@@ -612,7 +485,6 @@ function updateTimerAndRank() {
 
   timerValueEl.textContent = formatTimer(elapsedMs);
 
-  // Cek kenaikan rank
   let targetRankIdx = 0;
   for (let i = 0; i < CONFIG.ranks.length; i++) {
     if (elapsedSec >= CONFIG.ranks[i].seconds) {
@@ -651,8 +523,7 @@ function updateLyrics() {
     currentText = FULL_LYRICS[idx].text;
     nextText = FULL_LYRICS[(idx + 1) % FULL_LYRICS.length].text;
   } else {
-    // Mode klip pendek / fallback: putar lirik reff tiap ~2.12 detik (4 beat)
-    const timeSource = !state.videoMissing && duration > 0
+    const timeSource = duration > 0
       ? video.currentTime
       : (performance.now() - state.startedAt) / 1000;
     const idx = Math.floor(timeSource / 2.124) % CHORUS_LYRICS.length;
@@ -670,8 +541,7 @@ function updateLyrics() {
     lyricCurrentEl.classList.add('lyric-pop');
   }
 
-  // Update progress bar
-  if (duration > 0 && !state.videoMissing) {
+  if (duration > 0) {
     const pct = Math.min(100, (video.currentTime / duration) * 100);
     progressFillEl.style.width = `${pct.toFixed(1)}%`;
   } else {
@@ -681,13 +551,11 @@ function updateLyrics() {
 }
 
 function startLoops() {
-  // Update timer & lirik tiap 100ms (ringan banget)
   setInterval(() => {
     updateTimerAndRank();
     updateLyrics();
   }, 100);
 
-  // Ganti judul tab browser tiap 2.2 detik biar makin jahil
   setInterval(() => {
     const sec = Math.floor((performance.now() - state.startedAt) / 1000);
     const title = CONFIG.tabTitles[state.tabTitleIndex % CONFIG.tabTitles.length];
@@ -696,12 +564,8 @@ function startLoops() {
   }, 2200);
 }
 
-/* ==========================================================================
-   6. TOAST NOTIFICATION SYSTEM
-   ========================================================================== */
-
+// Toast
 function showToast(message) {
-  // Maksimal 3 toast tampil bareng biar layar nggak penuh
   while (toastStackEl.children.length >= 3) {
     toastStackEl.firstElementChild.remove();
   }
@@ -717,10 +581,7 @@ function showToast(message) {
   }, 3200);
 }
 
-/* ==========================================================================
-   7. CONFETTI & PARTY PARTICLES ENGINE (Vanilla Canvas 2D)
-   ========================================================================== */
-
+// Confetti canvas
 const CONFETTI_COLORS = ['#ff2e63', '#08f7fe', '#ffd166', '#9d4edd', '#06d6a0', '#ffffff'];
 const PARTY_EMOJIS = ['🎵', '🕺', '🔥', '😜'];
 const particles = [];
@@ -734,7 +595,6 @@ function resizeCanvas() {
 }
 
 function burstConfetti(x, y, count = 40) {
-  // Batasi maksimal 260 partikel aktif biar tetap mulus di HP kentang sekalipun
   const allowed = Math.max(0, 260 - particles.length);
   const spawn = Math.min(count, allowed);
 
@@ -771,8 +631,8 @@ function renderConfetti() {
     const p = particles[i];
     p.x += p.vx;
     p.y += p.vy;
-    p.vy += 0.24; // gravitasi
-    p.vx *= 0.99; // hambatan udara
+    p.vy += 0.24;
+    p.vx *= 0.99;
     p.rotation += p.vr;
     p.life -= p.decay;
 
@@ -806,10 +666,6 @@ function renderConfetti() {
   }
 }
 
-/* ==========================================================================
-   INIT
-   ========================================================================== */
-
 function init() {
   resizeCanvas();
 
@@ -818,12 +674,6 @@ function init() {
   }
 
   startLoops();
-
-  if (video.error || video.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) {
-    handleVideoMissing();
-    return;
-  }
-
   attemptInitialAutoplay();
 }
 

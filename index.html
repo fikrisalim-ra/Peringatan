@@ -5,18 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Peringatan Penting</title>
 
-  <!--
-    Open Graph Meta Tags (Preview Link di Discord / WhatsApp)
-    Sengaja dibikin kelihatan "serius" biar pas link-nya dishare nggak ketahuan Rickroll!
-    Bebas ubah teksnya sesuai tema jebakan dari Pe-lab.
-  -->
   <meta name="description" content="Harap segera cek detail peringatan ini." />
   <meta property="og:title" content="Peringatan Penting" />
   <meta property="og:description" content="Ada informasi penting yang perlu segera kamu lihat." />
   <meta property="og:type" content="website" />
   <meta name="theme-color" content="#ff2e63" />
 
-  <!-- Inline SVG Favicon (ikon peringatan biar tab awalnya nggak curiga) -->
   <link
     rel="icon"
     type="image/svg+xml"
@@ -26,13 +20,11 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body class="disco-active">
-  <!-- STAGE VIDEO FULLSCREEN (langsung Rickroll, tanpa halaman umpan) -->
   <main class="stage" id="stage">
     <video
       id="rick-video"
       class="rick-video"
       src="assets/rickroll.mp4"
-      autoplay
       loop
       playsinline
       preload="auto"
@@ -40,7 +32,6 @@
       controlslist="nodownload nofullscreen noremoteplayback"
     ></video>
 
-    <!-- Overlay Efek Disco (halus & aman, tanpa kedip tajam) -->
     <div class="disco-overlay" aria-hidden="true">
       <div class="disco-spotlight disco-spotlight-1"></div>
       <div class="disco-spotlight disco-spotlight-2"></div>
@@ -48,12 +39,9 @@
       <div class="disco-border"></div>
     </div>
 
-    <!-- Canvas Confetti & Partikel Pesta -->
     <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
 
-    <!-- HUD OVERLAY -->
     <div class="hud">
-      <!-- Bar Atas: Timer, Rank, & Tombol Kontrol Jahil -->
       <header class="hud-top">
         <div class="stats-pill beat-pulse" id="stats-pill">
           <div class="stats-row">
@@ -85,10 +73,8 @@
         </div>
       </header>
 
-      <!-- Stack Notifikasi Toast Ngejek -->
       <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
 
-      <!-- Prompt Unmute (HANYA muncul kalau browser ngeblokir autoplay bersuara) -->
       <section class="unmute-overlay hidden" id="unmute-overlay" role="button" tabindex="0" aria-label="Nyalakan suara">
         <div class="unmute-card beat-pulse">
           <div class="unmute-icon">🔇 ➔ 🔊</div>
@@ -102,27 +88,6 @@
         </div>
       </section>
 
-      <!-- Fallback kalau file assets/rickroll.mp4 belum ditaruh (biar gampang ngetes) -->
-      <section class="missing-overlay hidden" id="missing-overlay">
-        <div class="missing-card">
-          <div class="missing-emoji">🕺🎵</div>
-          <h2>File Video Belum Ketemu!</h2>
-          <p>
-            Taruh file video Rickroll kamu di folder
-            <code>assets/rickroll.mp4</code>
-            biar langsung jalan otomatis tanpa iklan.
-          </p>
-          <label class="file-picker-btn" for="local-video-input">
-            📂 Pilih File .mp4 dari PC (buat tes cepat)
-          </label>
-          <input type="file" id="local-video-input" accept="video/mp4,video/*" hidden />
-          <p class="missing-note">
-            Tips GitHub Pages: usahakan ukuran MP4 di bawah 15–25 MB (format H.264) biar nggak buffering pas target kena jebakan.
-          </p>
-        </div>
-      </section>
-
-      <!-- Bar Bawah: Lirik Jalan ala Karaoke -->
       <footer class="hud-bottom">
         <div class="lyrics-card" id="lyrics-card">
           <div class="lyrics-header">
@@ -140,7 +105,6 @@
       </footer>
     </div>
 
-    <!-- TOMBOL KABUR / TUTUP YANG LARI PAS DIKEJAR KURSOR -->
     <button type="button" class="runaway-btn" id="runaway-btn">
       ❌ Tutup Halaman
     </button>
