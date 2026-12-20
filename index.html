@@ -9,17 +9,63 @@
   <meta property="og:title" content="Peringatan Penting" />
   <meta property="og:description" content="Ada informasi penting yang perlu segera kamu lihat." />
   <meta property="og:type" content="website" />
-  <meta name="theme-color" content="#ff2e63" />
+  <meta name="theme-color" content="#e11d48" />
 
   <link
     rel="icon"
     type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2312121d'/%3E%3Cpath d='M32 12L54 50H10L32 12Z' fill='%23ff2e63'/%3E%3Crect x='29.5' y='25' width='5' height='13' rx='2.5' fill='%23fff'/%3E%3Ccircle cx='32' cy='43.5' r='3' fill='%23fff'/%3E%3C/svg%3E"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2312121d'/%3E%3Cpath d='M32 12L54 50H10L32 12Z' fill='%23f59e0b'/%3E%3Crect x='29.5' y='25' width='5' height='13' rx='2.5' fill='%2312121d'/%3E%3Ccircle cx='32' cy='43.5' r='3' fill='%2312121d'/%3E%3C/svg%3E"
   />
 
   <link rel="stylesheet" href="style.css" />
 </head>
-<body class="disco-active">
+<body>
+  <!-- Layar peringatan awal (muncul jika browser memblokir autoplay bersuara) -->
+  <section class="warning-gate" id="warning-gate" aria-modal="true" role="dialog" aria-labelledby="gate-title">
+    <div class="warning-card">
+      <div class="warning-top">
+        <div class="warning-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+        </div>
+        <span class="warning-code">PERINGATAN AKSES • REF #PRG-04</span>
+      </div>
+
+      <h1 class="warning-title" id="gate-title">Peringatan Penting</h1>
+      <p class="warning-text">
+        Halaman yang kamu buka memerlukan konfirmasi terlebih dahulu sebelum menampilkan rincian peringatan secara penuh.
+      </p>
+
+      <div class="warning-meta">
+        <div class="warning-meta-row">
+          <span class="meta-key">Status</span>
+          <span class="meta-val meta-status"><i aria-hidden="true"></i>Menunggu Konfirmasi</span>
+        </div>
+        <div class="warning-meta-row">
+          <span class="meta-key">Akses</span>
+          <span class="meta-val">Pengalihan Tautan Aktif</span>
+        </div>
+      </div>
+
+      <div class="warning-actions">
+        <button type="button" class="gate-btn gate-btn-primary" id="gate-confirm-btn">
+          Lihat Detail Peringatan
+        </button>
+        <button type="button" class="gate-btn gate-btn-secondary" id="gate-back-btn">
+          Kembali
+        </button>
+      </div>
+
+      <p class="warning-footnote">
+        Konfirmasi diperlukan untuk melanjutkan ke halaman tujuan.
+      </p>
+    </div>
+  </section>
+
+  <!-- Stage Rickroll -->
   <main class="stage" id="stage">
     <video
       id="rick-video"
@@ -74,19 +120,6 @@
       </header>
 
       <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
-
-      <section class="unmute-overlay hidden" id="unmute-overlay" role="button" tabindex="0" aria-label="Nyalakan suara">
-        <div class="unmute-card beat-pulse">
-          <div class="unmute-icon">🔇 ➔ 🔊</div>
-          <h1 class="unmute-title">BROWSER NGE-MUTE SUARANYA!</h1>
-          <p class="unmute-desc">
-            Klik di mana aja buat nyalain audionya biar makin afdol...
-            <br />
-            <span class="unmute-hint">(atau coba deh klik tombol <strong>Tutup</strong> di bawah 👀)</span>
-          </p>
-          <span class="unmute-cta">🔊 Klik di Mana Aja</span>
-        </div>
-      </section>
 
       <footer class="hud-bottom">
         <div class="lyrics-card" id="lyrics-card">

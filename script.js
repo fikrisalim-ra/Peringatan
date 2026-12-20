@@ -118,12 +118,13 @@ const video = document.getElementById('rick-video');
 const confettiCanvas = document.getElementById('confetti-canvas');
 const ctx = confettiCanvas.getContext('2d');
 
+const gateConfirmBtn = document.getElementById('gate-confirm-btn');
+const gateBackBtn = document.getElementById('gate-back-btn');
+
 const timerValueEl = document.getElementById('timer-value');
 const rankBadgeEl = document.getElementById('rank-badge');
 const dodgeCounterEl = document.getElementById('dodge-counter');
 const toastStackEl = document.getElementById('toast-stack');
-
-const unmuteOverlayEl = document.getElementById('unmute-overlay');
 
 const fakeMuteBtn = document.getElementById('fake-mute-btn');
 const muteIconEl = document.getElementById('mute-icon');
@@ -138,9 +139,8 @@ const progressFillEl = document.getElementById('progress-fill');
 const runawayBtn = document.getElementById('runaway-btn');
 
 const state = {
-  startedAt: performance.now(),
-  audioUnlocked: false,
-  welcomeShown: false,
+  revealed: false,
+  startedAt: 0,
   hasInteracted: false,
   fullscreenEnteredOnce: false,
   wasFullscreen: false,
@@ -150,49 +150,87 @@ const state = {
   currentRankIndex: 0,
   lastLyricText: '',
   tabTitleIndex: 0,
+  loopsStarted: false,
 };
 
-// Autoplay engine
-async function attemptInitialAutoplay() {
+// Reveal & playback
+function revealRickroll({ fromInteraction = false, toastMessage = 'Selamat! Kamu resmi kena Rickroll 🕺🔥' } = {}) {
+  if (state.revealed) return;
+  state.revealed = true;
+  state.startedAt = performance.now();
+
+  document.body.classList.add('rickroll-active');
+  resizeCanvas();
+
+  if (fromInteraction) {
+    state.hasInteracted = true;
+    video.currentTime = 0;
+    video.muted = false;
+    video.volume = 1;
+    video.play().catch(() => {});
+
+    if (CONFIG.autoFullscreen && !isFullscreen()) {
+      requestAppFullscreen();
+    }
+  }
+
+  startLoops();
+  burstConfetti(window.innerWidth / 2, window.innerHeight * 0.45, 95);
+  showToast(toastMessage);
+}
+
+async function attemptDirectUnmutedAutoplay() {
   video.volume = 1;
   video.muted = false;
 
   try {
     await video.play();
-    state.audioUnlocked = true;
-    unmuteOverlayEl.classList.add('hidden');
-    if (!state.welcomeShown) {
-      state.welcomeShown = true;
-      burstConfetti(window.innerWidth / 2, window.innerHeight * 0.45, 75);
-      showToast('Selamat! Kamu resmi kena Rickroll 🕺🔥');
-    }
+    revealRickroll({
+      fromInteraction: false,
+      toastMessage: 'Selamat! Kamu resmi kena Rickroll 🕺🔥',
+    });
   } catch (_) {
-    video.muted = true;
+    // Browser memblokir autoplay bersuara -> tahan video di 0:00 di balik layar peringatan
+    video.pause();
     try {
-      await video.play();
+      video.currentTime = 0;
     } catch (_) {}
-    unmuteOverlayEl.classList.remove('hidden');
   }
 }
 
-async function unlockAudioAndPlay() {
-  video.muted = false;
-  video.volume = 1;
+gateConfirmBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  revealRickroll({
+    fromInteraction: true,
+    toastMessage: 'Kena tipu wkwk! Selamat menikmati Rickroll 🕺🔥',
+  });
+});
 
-  try {
-    await video.play();
-    state.audioUnlocked = true;
-    unmuteOverlayEl.classList.add('hidden');
-    if (!state.welcomeShown) {
-      state.welcomeShown = true;
-      burstConfetti(window.innerWidth / 2, window.innerHeight * 0.45, 90);
-      showToast('SURPRISE! Selamat menikmati Rickroll 🔊🕺');
-    }
-  } catch (_) {}
-}
+gateBackBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  revealRickroll({
+    fromInteraction: true,
+    toastMessage: 'Mau kabur ke mana bos? Tetep kena Rickroll 😈🕺',
+  });
+});
+
+document.addEventListener('keydown', (e) => {
+  if (!state.revealed && (e.key === 'Enter' || e.key === ' ')) {
+    e.preventDefault();
+    revealRickroll({
+      fromInteraction: true,
+      toastMessage: 'Kena tipu wkwk! Selamat menikmati Rickroll 🕺🔥',
+    });
+    return;
+  }
+
+  if (state.revealed && e.key !== 'Escape') {
+    handleActiveInteraction(e);
+  }
+});
 
 video.addEventListener('pause', () => {
-  if (state.hasInteracted && !document.hidden) {
+  if (state.revealed && state.hasInteracted && !document.hidden) {
     video.play().catch(() => {});
   }
 });
@@ -227,17 +265,21 @@ document.addEventListener('fullscreenchange', () => {
   if (isFullscreen()) {
     state.wasFullscreen = true;
     state.fullscreenEnteredOnce = true;
-  } else if (state.wasFullscreen) {
+  } else if (state.revealed && state.wasFullscreen) {
     showToast('Wih keluar fullscreen, panik ya? 👀');
   }
 });
 
-function handleGlobalInteraction(e) {
+function handleActiveInteraction(e) {
+  if (!state.revealed) return;
+
   const isCopyBtn = e.target && e.target.closest && e.target.closest('#copy-link-btn');
   state.hasInteracted = true;
 
-  if (!state.audioUnlocked) {
-    unlockAudioAndPlay();
+  if (video.muted || video.paused) {
+    video.muted = false;
+    video.volume = 1;
+    video.play().catch(() => {});
   }
 
   if (CONFIG.autoFullscreen && !isCopyBtn && !state.fullscreenEnteredOnce && !isFullscreen()) {
@@ -245,23 +287,11 @@ function handleGlobalInteraction(e) {
   }
 }
 
-document.addEventListener('pointerdown', handleGlobalInteraction);
-document.addEventListener('click', handleGlobalInteraction);
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') return;
-  handleGlobalInteraction(e);
-});
-
-unmuteOverlayEl.addEventListener('click', (e) => {
-  e.stopPropagation();
-  state.hasInteracted = true;
-  unlockAudioAndPlay();
-  if (CONFIG.autoFullscreen && !isFullscreen()) {
-    requestAppFullscreen();
-  }
-});
+document.addEventListener('pointerdown', handleActiveInteraction);
+document.addEventListener('click', handleActiveInteraction);
 
 video.addEventListener('click', (e) => {
+  if (!state.revealed) return;
   burstConfetti(e.clientX, e.clientY, 28);
   if (CONFIG.reenterFullscreenOnTrollClick && !isFullscreen()) {
     requestAppFullscreen();
@@ -289,6 +319,8 @@ function getSafeButtonBounds() {
 }
 
 function dodgeRunawayButton(pointerX, pointerY, force = false) {
+  if (!state.revealed) return;
+
   const now = performance.now();
   if (!force && now - state.lastDodgeAt < 170) return;
   state.lastDodgeAt = now;
@@ -347,13 +379,13 @@ function dodgeRunawayButton(pointerX, pointerY, force = false) {
 }
 
 runawayBtn.addEventListener('pointerenter', (e) => {
-  if (e.pointerType === 'mouse') {
+  if (state.revealed && e.pointerType === 'mouse') {
     dodgeRunawayButton(e.clientX, e.clientY);
   }
 });
 
 document.addEventListener('pointermove', (e) => {
-  if (e.pointerType !== 'mouse') return;
+  if (!state.revealed || e.pointerType !== 'mouse') return;
   if (performance.now() - state.startedAt < CONFIG.dodgeGraceMs) return;
 
   const rect = runawayBtn.getBoundingClientRect();
@@ -370,9 +402,13 @@ document.addEventListener('pointermove', (e) => {
 runawayBtn.addEventListener('click', (e) => {
   e.preventDefault();
   e.stopPropagation();
+  if (!state.revealed) return;
 
   state.hasInteracted = true;
-  unlockAudioAndPlay();
+  video.muted = false;
+  video.volume = 1;
+  video.play().catch(() => {});
+
   if (CONFIG.reenterFullscreenOnTrollClick) {
     requestAppFullscreen();
   }
@@ -386,6 +422,8 @@ runawayBtn.addEventListener('click', (e) => {
 
 window.addEventListener('resize', () => {
   resizeCanvas();
+  if (!state.revealed) return;
+
   const rect = runawayBtn.getBoundingClientRect();
   const { minX, maxX, minY, maxY } = getSafeButtonBounds();
   const cx = Math.min(maxX, Math.max(minX, rect.left + rect.width / 2));
@@ -404,10 +442,12 @@ const MUTE_TAUNTS = [
 
 fakeMuteBtn.addEventListener('click', (e) => {
   e.stopPropagation();
+  if (!state.revealed) return;
+
   state.hasInteracted = true;
-  unlockAudioAndPlay();
   video.muted = false;
   video.volume = 1;
+  video.play().catch(() => {});
 
   if (CONFIG.reenterFullscreenOnTrollClick && !isFullscreen()) {
     requestAppFullscreen();
@@ -429,8 +469,9 @@ fakeMuteBtn.addEventListener('click', (e) => {
 
 fullscreenBtn.addEventListener('click', (e) => {
   e.stopPropagation();
+  if (!state.revealed) return;
+
   state.hasInteracted = true;
-  unlockAudioAndPlay();
 
   if (isFullscreen()) {
     showToast('Udah fullscreen bre, biar makin jelas jogetnya 😎');
@@ -453,6 +494,7 @@ copyLinkBtn.addEventListener('click', async (e) => {
 
 if (CONFIG.trollRightClick) {
   document.addEventListener('contextmenu', (e) => {
+    if (!state.revealed) return;
     e.preventDefault();
     showToast('Mau klik kanan ngapain hayo? Ketahuan 👀');
     burstConfetti(e.clientX, e.clientY, 18);
@@ -461,7 +503,7 @@ if (CONFIG.trollRightClick) {
 
 if (CONFIG.confirmBeforeLeave) {
   window.addEventListener('beforeunload', (e) => {
-    if (state.hasInteracted) {
+    if (state.revealed && state.hasInteracted) {
       e.preventDefault();
       e.returnValue = '';
     }
@@ -551,6 +593,12 @@ function updateLyrics() {
 }
 
 function startLoops() {
+  if (state.loopsStarted) return;
+  state.loopsStarted = true;
+
+  updateTimerAndRank();
+  updateLyrics();
+
   setInterval(() => {
     updateTimerAndRank();
     updateLyrics();
@@ -673,8 +721,7 @@ function init() {
     video.src = CONFIG.videoSrc;
   }
 
-  startLoops();
-  attemptInitialAutoplay();
+  attemptDirectUnmutedAutoplay();
 }
 
 init();

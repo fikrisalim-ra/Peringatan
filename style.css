@@ -41,6 +41,183 @@ body {
 }
 
 /* ==========================================================================
+   WARNING GATE (Layar Peringatan Awal Sebelum Rickroll Meledak)
+   ========================================================================== */
+
+body:not(.rickroll-active) .disco-overlay,
+body:not(.rickroll-active) .hud,
+body:not(.rickroll-active) .runaway-btn,
+body:not(.rickroll-active) .confetti-canvas {
+  display: none;
+}
+
+body.rickroll-active .warning-gate {
+  display: none;
+}
+
+.warning-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: radial-gradient(circle at top, #151926 0%, #0b0d13 65%);
+}
+
+.warning-card {
+  width: min(100%, 460px);
+  padding: 28px 26px 24px;
+  border-radius: 16px;
+  background: #121622;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+}
+
+.warning-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.warning-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: #f59e0b;
+  flex-shrink: 0;
+}
+
+.warning-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.warning-code {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 5px 10px;
+  border-radius: 6px;
+}
+
+.warning-title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #f8fafc;
+  margin-bottom: 8px;
+}
+
+.warning-text {
+  font-size: 0.93rem;
+  line-height: 1.58;
+  color: #94a3b8;
+  margin-bottom: 20px;
+}
+
+.warning-meta {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.warning-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.84rem;
+}
+
+.meta-key {
+  color: #64748b;
+  font-weight: 600;
+}
+
+.meta-val {
+  color: #e2e8f0;
+  font-weight: 600;
+}
+
+.meta-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #fbbf24;
+}
+
+.meta-status i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f59e0b;
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.75);
+}
+
+.warning-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gate-btn {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+}
+
+.gate-btn:active {
+  transform: scale(0.985);
+}
+
+.gate-btn-primary {
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  background: #f59e0b;
+  color: #0b0d13;
+}
+
+.gate-btn-primary:hover {
+  background: #fbbf24;
+}
+
+.gate-btn-secondary {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: transparent;
+  color: #cbd5e1;
+}
+
+.gate-btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+
+.warning-footnote {
+  margin-top: 16px;
+  text-align: center;
+  font-size: 0.76rem;
+  color: #64748b;
+}
+
+/* ==========================================================================
    MAIN STAGE & VIDEO
    ========================================================================== */
 
@@ -386,75 +563,6 @@ body {
     opacity: 0;
     transform: translateY(-10px) scale(0.94);
   }
-}
-
-/* ==========================================================================
-   UNMUTE OVERLAY (Hanya tampil jika browser blokir audio autoplay)
-   ========================================================================== */
-
-.unmute-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 20;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  background: radial-gradient(circle, rgba(7, 7, 12, 0.35), rgba(7, 7, 12, 0.65));
-  pointer-events: auto;
-  cursor: pointer;
-}
-
-.unmute-card {
-  max-width: 420px;
-  width: 100%;
-  text-align: center;
-  padding: 26px 24px;
-  border-radius: 22px;
-  background: rgba(14, 14, 26, 0.82);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1.5px solid rgba(255, 46, 99, 0.65);
-  box-shadow:
-    0 0 40px rgba(255, 46, 99, 0.3),
-    0 20px 50px rgba(0, 0, 0, 0.6);
-}
-
-.unmute-icon {
-  font-size: 2.2rem;
-  margin-bottom: 10px;
-}
-
-.unmute-title {
-  font-size: 1.15rem;
-  font-weight: 900;
-  letter-spacing: 0.04em;
-  color: var(--neon-gold);
-  margin-bottom: 8px;
-}
-
-.unmute-desc {
-  font-size: 0.92rem;
-  line-height: 1.5;
-  color: var(--text-muted);
-  margin-bottom: 18px;
-}
-
-.unmute-hint {
-  display: inline-block;
-  margin-top: 4px;
-  font-size: 0.82rem;
-  color: var(--neon-cyan);
-}
-
-.unmute-cta {
-  display: inline-block;
-  padding: 12px 26px;
-  border-radius: 999px;
-  font-weight: 800;
-  font-size: 0.95rem;
-  color: #fff;
-  background: linear-gradient(135deg, var(--neon-pink), var(--neon-purple));
-  box-shadow: 0 8px 24px rgba(255, 46, 99, 0.45);
 }
 
 /* ==========================================================================
