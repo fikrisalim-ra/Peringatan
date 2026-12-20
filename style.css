@@ -1,0 +1,728 @@
+/* ==========================================================================
+   RICKROLL TROLL WEB — STYLE.CSS
+   Vanilla CSS, zero dependency, disinkronin ke tempo 113 BPM (0.531s/beat)
+   ========================================================================== */
+
+:root {
+  --beat: 531ms; /* Tempo asli Never Gonna Give You Up = 113 BPM */
+  --bg: #07070c;
+  --glass-bg: rgba(12, 12, 22, 0.62);
+  --glass-border: rgba(255, 255, 255, 0.16);
+  --text-main: #ffffff;
+  --text-muted: rgba(255, 255, 255, 0.72);
+  --neon-pink: #ff2e63;
+  --neon-cyan: #08f7fe;
+  --neon-purple: #9d4edd;
+  --neon-gold: #ffd166;
+  --danger: #ff3355;
+  --danger-glow: rgba(255, 51, 85, 0.55);
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ==========================================================================
+   MAIN STAGE & VIDEO
+   ========================================================================== */
+
+.stage {
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background: radial-gradient(circle at center, #1b1130 0%, #07070c 75%);
+}
+
+.rick-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  z-index: 1;
+  background: #000;
+}
+
+/* ==========================================================================
+   EFEK DISCO (Halus & Aman — Tanpa Strobe Kedip Kasar)
+   ========================================================================== */
+
+.disco-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0.85;
+}
+
+.disco-spotlight {
+  position: absolute;
+  width: 55vmax;
+  height: 55vmax;
+  border-radius: 50%;
+  filter: blur(80px);
+  mix-blend-mode: screen;
+  opacity: 0.24;
+  will-change: transform;
+}
+
+.disco-spotlight-1 {
+  top: -20vmax;
+  left: -15vmax;
+  background: radial-gradient(circle, var(--neon-pink), transparent 65%);
+  animation: drift-1 9s ease-in-out infinite alternate;
+}
+
+.disco-spotlight-2 {
+  bottom: -20vmax;
+  right: -15vmax;
+  background: radial-gradient(circle, var(--neon-cyan), transparent 65%);
+  animation: drift-2 11s ease-in-out infinite alternate;
+}
+
+.disco-spotlight-3 {
+  top: 25%;
+  left: 35%;
+  background: radial-gradient(circle, var(--neon-purple), transparent 65%);
+  opacity: 0.16;
+  animation: drift-3 13s ease-in-out infinite alternate;
+}
+
+.disco-border {
+  position: absolute;
+  inset: 0;
+  border: 4px solid transparent;
+  box-shadow:
+    inset 0 0 32px rgba(255, 46, 99, 0.35),
+    inset 0 0 64px rgba(8, 247, 254, 0.2);
+  animation: rainbow-glow calc(var(--beat) * 8) linear infinite;
+}
+
+@keyframes drift-1 {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(22vw, 18vh) scale(1.18); }
+}
+
+@keyframes drift-2 {
+  0% { transform: translate(0, 0) scale(1.05); }
+  100% { transform: translate(-24vw, -16vh) scale(0.95); }
+}
+
+@keyframes drift-3 {
+  0% { transform: translate(-12vw, -10vh) scale(0.9); }
+  100% { transform: translate(14vw, 12vh) scale(1.2); }
+}
+
+@keyframes rainbow-glow {
+  0%, 100% {
+    box-shadow:
+      inset 0 0 34px rgba(255, 46, 99, 0.45),
+      inset 0 0 80px rgba(157, 78, 221, 0.22);
+  }
+  33% {
+    box-shadow:
+      inset 0 0 34px rgba(8, 247, 254, 0.45),
+      inset 0 0 80px rgba(255, 46, 99, 0.22);
+  }
+  66% {
+    box-shadow:
+      inset 0 0 34px rgba(255, 209, 102, 0.42),
+      inset 0 0 80px rgba(8, 247, 254, 0.22);
+  }
+}
+
+/* Efek goyang halus ikut beat 113 BPM */
+.beat-pulse {
+  animation: beat-bounce var(--beat) ease-in-out infinite;
+}
+
+@keyframes beat-bounce {
+  0%, 100% { transform: scale(1); }
+  25% { transform: scale(1.02); }
+}
+
+/* ==========================================================================
+   CONFETTI CANVAS
+   ========================================================================== */
+
+.confetti-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   HUD LAYOUT
+   ========================================================================== */
+
+.hud {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(12px, 2.5vw, 22px);
+  pointer-events: none;
+}
+
+.hud-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Stats & Timer Pill */
+.stats-pill {
+  pointer-events: auto;
+  background: var(--glass-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  padding: 10px 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  min-width: 225px;
+}
+
+.stats-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.live-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--neon-pink);
+  box-shadow: 0 0 10px var(--neon-pink);
+  animation: pulse-dot 1s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.75); }
+}
+
+.stats-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--neon-cyan);
+}
+
+.timer-value {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 0 12px rgba(8, 247, 254, 0.5);
+}
+
+.stats-subrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+  font-size: 0.8rem;
+}
+
+.rank-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 46, 99, 0.24);
+  border: 1px solid rgba(255, 46, 99, 0.45);
+  font-weight: 700;
+  color: #fff;
+}
+
+.dodge-counter {
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 0.76rem;
+}
+
+/* Controls Group */
+.controls-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  pointer-events: auto;
+}
+
+.hud-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.hud-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.35);
+  transform: translateY(-1px);
+}
+
+.hud-btn:active {
+  transform: scale(0.95);
+}
+
+.hud-btn-accent {
+  background: linear-gradient(135deg, rgba(255, 46, 99, 0.85), rgba(157, 78, 221, 0.85));
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.hud-btn-accent:hover {
+  background: linear-gradient(135deg, rgba(255, 46, 99, 1), rgba(157, 78, 221, 1));
+}
+
+/* Efek goyang saat tombol mute palsu diklik */
+.shake {
+  animation: shake-x 0.38s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes shake-x {
+  10%, 90% { transform: translateX(-3px); }
+  20%, 80% { transform: translateX(4px); }
+  30%, 50%, 70% { transform: translateX(-6px); }
+  40%, 60% { transform: translateX(6px); }
+}
+
+/* ==========================================================================
+   TOAST NOTIFICATIONS (ALA TONGKRONGAN)
+   ========================================================================== */
+
+.toast-stack {
+  position: fixed;
+  top: 86px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: min(92vw, 440px);
+  pointer-events: none;
+}
+
+.toast {
+  background: rgba(15, 15, 28, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(8, 247, 254, 0.4);
+  border-radius: 14px;
+  padding: 10px 16px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-align: center;
+  color: #fff;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  animation: toast-in 0.28s cubic-bezier(0.22, 1.28, 0.36, 1) forwards;
+}
+
+.toast.toast-out {
+  animation: toast-out 0.25s ease forwards;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.94);
+  }
+}
+
+/* ==========================================================================
+   UNMUTE OVERLAY (Hanya tampil jika browser blokir audio autoplay)
+   ========================================================================== */
+
+.unmute-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: radial-gradient(circle, rgba(7, 7, 12, 0.35), rgba(7, 7, 12, 0.65));
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.unmute-card {
+  max-width: 420px;
+  width: 100%;
+  text-align: center;
+  padding: 26px 24px;
+  border-radius: 22px;
+  background: rgba(14, 14, 26, 0.82);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1.5px solid rgba(255, 46, 99, 0.65);
+  box-shadow:
+    0 0 40px rgba(255, 46, 99, 0.3),
+    0 20px 50px rgba(0, 0, 0, 0.6);
+}
+
+.unmute-icon {
+  font-size: 2.2rem;
+  margin-bottom: 10px;
+}
+
+.unmute-title {
+  font-size: 1.15rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: var(--neon-gold);
+  margin-bottom: 8px;
+}
+
+.unmute-desc {
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  margin-bottom: 18px;
+}
+
+.unmute-hint {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 0.82rem;
+  color: var(--neon-cyan);
+}
+
+.unmute-cta {
+  display: inline-block;
+  padding: 12px 26px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: #fff;
+  background: linear-gradient(135deg, var(--neon-pink), var(--neon-purple));
+  box-shadow: 0 8px 24px rgba(255, 46, 99, 0.45);
+}
+
+/* ==========================================================================
+   MISSING MP4 FALLBACK (Hanya muncul kalau assets/rickroll.mp4 belum ada)
+   ========================================================================== */
+
+.missing-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 22;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  pointer-events: auto;
+}
+
+.missing-card {
+  max-width: 460px;
+  width: 100%;
+  text-align: center;
+  padding: 28px 24px;
+  border-radius: 22px;
+  background: rgba(16, 16, 28, 0.9);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+.missing-emoji {
+  font-size: 3rem;
+  margin-bottom: 10px;
+  animation: beat-bounce var(--beat) ease-in-out infinite;
+}
+
+.missing-card h2 {
+  font-size: 1.25rem;
+  margin-bottom: 10px;
+}
+
+.missing-card p {
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+.missing-card code {
+  background: rgba(8, 247, 254, 0.14);
+  color: var(--neon-cyan);
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+.file-picker-btn {
+  display: inline-block;
+  padding: 11px 20px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--neon-pink), var(--neon-purple));
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.9rem;
+  cursor: pointer;
+  margin-bottom: 14px;
+  transition: transform 0.15s ease;
+}
+
+.file-picker-btn:hover {
+  transform: scale(1.03);
+}
+
+.missing-note {
+  font-size: 0.78rem !important;
+  opacity: 0.8;
+  margin-bottom: 0 !important;
+}
+
+/* ==========================================================================
+   LYRICS KARAOKE CARD (BAR BAWAH)
+   ========================================================================== */
+
+.hud-bottom {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.lyrics-card {
+  pointer-events: auto;
+  width: min(94vw, 660px);
+  padding: 14px 20px 12px;
+  border-radius: 18px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5);
+  text-align: center;
+}
+
+.lyrics-header {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.now-playing {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--neon-gold);
+}
+
+/* Equalizer mini 4 bar */
+.music-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+
+.music-bars i {
+  display: block;
+  width: 3px;
+  background: var(--neon-cyan);
+  border-radius: 2px;
+  animation: eq-bar var(--beat) ease-in-out infinite alternate;
+}
+
+.music-bars i:nth-child(1) { height: 6px; animation-delay: 0ms; }
+.music-bars i:nth-child(2) { height: 12px; animation-delay: 140ms; }
+.music-bars i:nth-child(3) { height: 8px; animation-delay: 280ms; }
+.music-bars i:nth-child(4) { height: 11px; animation-delay: 90ms; }
+
+@keyframes eq-bar {
+  0% { transform: scaleY(0.35); }
+  100% { transform: scaleY(1); }
+}
+
+.lyric-current {
+  font-size: clamp(1.05rem, 2.8vw, 1.48rem);
+  font-weight: 900;
+  line-height: 1.28;
+  color: #fff;
+  text-shadow:
+    0 2px 12px rgba(255, 46, 99, 0.55),
+    0 0 2px rgba(0, 0, 0, 0.9);
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.lyric-current.lyric-pop {
+  animation: lyric-pop 0.28s cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+@keyframes lyric-pop {
+  0% { transform: scale(0.92) translateY(5px); opacity: 0.55; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+.lyric-next {
+  margin-top: 4px;
+  font-size: clamp(0.78rem, 2vw, 0.92rem);
+  font-weight: 600;
+  color: var(--text-muted);
+  min-height: 1.2em;
+}
+
+.progress-track {
+  margin-top: 10px;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.progress-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--neon-pink), var(--neon-cyan), var(--neon-gold));
+  transition: width 0.2s linear;
+}
+
+/* ==========================================================================
+   TOMBOL KABUR / TUTUP (RUNAWAY BUTTON)
+   ========================================================================== */
+
+.runaway-btn {
+  position: fixed;
+  z-index: 30;
+  left: 50%;
+  top: 72%;
+  transform: translate(-50%, -50%);
+  padding: 13px 22px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.32);
+  background: linear-gradient(135deg, var(--danger), #c9184a);
+  color: #fff;
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow:
+    0 10px 28px var(--danger-glow),
+    0 0 0 1px rgba(0, 0, 0, 0.35);
+  transition:
+    left 0.22s cubic-bezier(0.22, 1.32, 0.36, 1),
+    top 0.22s cubic-bezier(0.22, 1.32, 0.36, 1),
+    transform 0.16s ease,
+    box-shadow 0.2s ease;
+  will-change: left, top, transform;
+}
+
+.runaway-btn:hover {
+  box-shadow:
+    0 12px 34px rgba(255, 46, 99, 0.8),
+    0 0 18px rgba(8, 247, 254, 0.45);
+}
+
+.runaway-btn.dodging {
+  transform: translate(-50%, -50%) scale(1.08) rotate(-3deg);
+}
+
+/* ==========================================================================
+   RESPONSIVE MOBILE
+   ========================================================================== */
+
+@media (max-width: 640px) {
+  .hud-top {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .stats-pill {
+    min-width: 0;
+    width: 100%;
+    padding: 9px 13px;
+  }
+
+  .controls-group {
+    justify-content: flex-end;
+  }
+
+  .hud-btn {
+    padding: 7px 11px;
+    font-size: 0.78rem;
+  }
+
+  .toast-stack {
+    top: 132px;
+  }
+
+  .lyrics-card {
+    padding: 11px 14px 10px;
+  }
+
+  .runaway-btn {
+    padding: 11px 18px;
+    font-size: 0.88rem;
+  }
+}

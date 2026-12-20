@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Peringatan Penting</title>
+
+  <!--
+    Open Graph Meta Tags (Preview Link di Discord / WhatsApp)
+    Sengaja dibikin kelihatan "serius" biar pas link-nya dishare nggak ketahuan Rickroll!
+    Bebas ubah teksnya sesuai tema jebakan dari Pe-lab.
+  -->
+  <meta name="description" content="Harap segera cek detail peringatan ini." />
+  <meta property="og:title" content="Peringatan Penting" />
+  <meta property="og:description" content="Ada informasi penting yang perlu segera kamu lihat." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#ff2e63" />
+
+  <!-- Inline SVG Favicon (ikon peringatan biar tab awalnya nggak curiga) -->
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2312121d'/%3E%3Cpath d='M32 12L54 50H10L32 12Z' fill='%23ff2e63'/%3E%3Crect x='29.5' y='25' width='5' height='13' rx='2.5' fill='%23fff'/%3E%3Ccircle cx='32' cy='43.5' r='3' fill='%23fff'/%3E%3C/svg%3E"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="disco-active">
+  <!-- STAGE VIDEO FULLSCREEN (langsung Rickroll, tanpa halaman umpan) -->
+  <main class="stage" id="stage">
+    <video
+      id="rick-video"
+      class="rick-video"
+      src="assets/rickroll.mp4"
+      autoplay
+      loop
+      playsinline
+      preload="auto"
+      disablepictureinpicture
+      controlslist="nodownload nofullscreen noremoteplayback"
+    ></video>
+
+    <!-- Overlay Efek Disco (halus & aman, tanpa kedip tajam) -->
+    <div class="disco-overlay" aria-hidden="true">
+      <div class="disco-spotlight disco-spotlight-1"></div>
+      <div class="disco-spotlight disco-spotlight-2"></div>
+      <div class="disco-spotlight disco-spotlight-3"></div>
+      <div class="disco-border"></div>
+    </div>
+
+    <!-- Canvas Confetti & Partikel Pesta -->
+    <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+    <!-- HUD OVERLAY -->
+    <div class="hud">
+      <!-- Bar Atas: Timer, Rank, & Tombol Kontrol Jahil -->
+      <header class="hud-top">
+        <div class="stats-pill beat-pulse" id="stats-pill">
+          <div class="stats-row">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span class="stats-label">KENA RICKROLL</span>
+            <span class="timer-value" id="timer-value">00:00.0</span>
+          </div>
+          <div class="stats-subrow">
+            <span class="rank-badge" id="rank-badge">🎯 Korban Baru</span>
+            <span class="dodge-counter" id="dodge-counter">Kabur gagal: 0x</span>
+          </div>
+        </div>
+
+        <div class="controls-group">
+          <button type="button" class="hud-btn" id="fake-mute-btn" title="Mute Audio">
+            <span class="btn-icon" id="mute-icon">🔊</span>
+            <span class="btn-text" id="mute-label">100%</span>
+          </button>
+
+          <button type="button" class="hud-btn" id="fullscreen-btn" title="Fullscreen">
+            <span class="btn-icon">⛶</span>
+            <span class="btn-text">Full</span>
+          </button>
+
+          <button type="button" class="hud-btn hud-btn-accent" id="copy-link-btn" title="Copy link buat jebak temen">
+            <span class="btn-icon">🔗</span>
+            <span class="btn-text">Jebak Temen</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Stack Notifikasi Toast Ngejek -->
+      <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+      <!-- Prompt Unmute (HANYA muncul kalau browser ngeblokir autoplay bersuara) -->
+      <section class="unmute-overlay hidden" id="unmute-overlay" role="button" tabindex="0" aria-label="Nyalakan suara">
+        <div class="unmute-card beat-pulse">
+          <div class="unmute-icon">🔇 ➔ 🔊</div>
+          <h1 class="unmute-title">BROWSER NGE-MUTE SUARANYA!</h1>
+          <p class="unmute-desc">
+            Klik di mana aja buat nyalain audionya biar makin afdol...
+            <br />
+            <span class="unmute-hint">(atau coba deh klik tombol <strong>Tutup</strong> di bawah 👀)</span>
+          </p>
+          <span class="unmute-cta">🔊 Klik di Mana Aja</span>
+        </div>
+      </section>
+
+      <!-- Fallback kalau file assets/rickroll.mp4 belum ditaruh (biar gampang ngetes) -->
+      <section class="missing-overlay hidden" id="missing-overlay">
+        <div class="missing-card">
+          <div class="missing-emoji">🕺🎵</div>
+          <h2>File Video Belum Ketemu!</h2>
+          <p>
+            Taruh file video Rickroll kamu di folder
+            <code>assets/rickroll.mp4</code>
+            biar langsung jalan otomatis tanpa iklan.
+          </p>
+          <label class="file-picker-btn" for="local-video-input">
+            📂 Pilih File .mp4 dari PC (buat tes cepat)
+          </label>
+          <input type="file" id="local-video-input" accept="video/mp4,video/*" hidden />
+          <p class="missing-note">
+            Tips GitHub Pages: usahakan ukuran MP4 di bawah 15–25 MB (format H.264) biar nggak buffering pas target kena jebakan.
+          </p>
+        </div>
+      </section>
+
+      <!-- Bar Bawah: Lirik Jalan ala Karaoke -->
+      <footer class="hud-bottom">
+        <div class="lyrics-card" id="lyrics-card">
+          <div class="lyrics-header">
+            <span class="music-bars" aria-hidden="true">
+              <i></i><i></i><i></i><i></i>
+            </span>
+            <span class="now-playing">NEVER GONNA GIVE YOU UP — RICK ASTLEY</span>
+          </div>
+          <p class="lyric-current" id="lyric-current">🎵 We're no strangers to love...</p>
+          <p class="lyric-next" id="lyric-next">You know the rules and so do I</p>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <!-- TOMBOL KABUR / TUTUP YANG LARI PAS DIKEJAR KURSOR -->
+    <button type="button" class="runaway-btn" id="runaway-btn">
+      ❌ Tutup Halaman
+    </button>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
